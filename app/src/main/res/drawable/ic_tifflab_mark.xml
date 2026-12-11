@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- TIFF Document Frame -->
+    <path
+        android:fillColor="#132238"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M11,7 L29,7 L37,15 L37,39 C37,40.7 35.7,42 34,42 L11,42 C9.3,42 8,40.7 8,39 L8,10 C8,8.3 9.3,7 11,7 Z" />
+    <!-- Folded Corner -->
+    <path
+        android:fillColor="#1E3A5F"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M29,7 L29,15 L37,15 Z" />
+    <!-- Subtle Gel Bands -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M12,34 h7 a1,1 0 0 1 0,2 h-7 a1,1 0 0 1 0,-2 z
+                          M22,36 h6 a1,1 0 0 1 0,2 h-6 a1,1 0 0 1 0,-2 z
+                          M30,33 h4 a1,1 0 0 1 0,2 h-4 a1,1 0 0 1 0,-2 z" />
+    <!-- 3D Fire LUT Signal Peak -->
+    <path
+        android:pathData="M12,30 C16.5,30 19.5,14 23,14 C26.5,14 29.5,30 34,30 L28.5,32.5 L23,29.5 L17.5,32.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="23"
+                android:startY="32.5"
+                android:endX="23"
+                android:endY="14"
+                android:type="linear">
+                <item android:color="#6D28D9" android:offset="0.0" />
+                <item android:color="#EC4899" android:offset="0.38" />
+                <item android:color="#F59E0B" android:offset="0.72" />
+                <item android:color="#FEF3C7" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

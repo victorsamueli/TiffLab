@@ -4,7 +4,8 @@ import com.tifflab.viewer.data.DecodedImage
 import com.tifflab.viewer.data.LutMode
 import com.tifflab.viewer.data.NormalizedRect
 import com.tifflab.viewer.data.PeakDirection
-import com.tifflab.viewer.data.SampleBlotGenerator
+import com.tifflab.viewer.data.SampleDataGenerator
+import com.tifflab.viewer.data.SamplePreset
 import com.tifflab.viewer.data.Surface3DState
 import com.tifflab.viewer.gl.LutPalette
 import com.tifflab.viewer.gl.SurfaceMeshBuilder
@@ -35,12 +36,13 @@ class SurfaceMeshBuilderTest {
     }
 
     @Test
-    fun sampleBlot_autoDetectsBrightBandsAndClippedPixels() {
-        val sample = SampleBlotGenerator.generatePage(0)
+    fun singlePageBlotSample_autoDetectsBrightBandsAndClippedPixels() {
+        val sample = SampleDataGenerator.generate(SamplePreset.WESTERN_BLOT_SINGLE)
         assertEquals(512, sample.width)
         assertEquals(384, sample.height)
         assertEquals(16, sample.bitDepth)
-        assertEquals(2, sample.pageCount)
+        assertEquals(1, sample.pageCount)
+        assertEquals(1, sample.channels)
         assertTrue("Sample blot should have clipped saturated pixels", sample.clippedFraction > 0.001f)
 
         val mesh = SurfaceMeshBuilder.build(sample, Surface3DState())
@@ -52,11 +54,36 @@ class SurfaceMeshBuilderTest {
     }
 
     @Test
+    fun multiPageMicroscopySample_hasFourPagesAndRgbComposite() {
+        val page0 = SampleDataGenerator.generate(SamplePreset.MICROSCOPY_MULTIPAGE, 0)
+        val page1 = SampleDataGenerator.generate(SamplePreset.MICROSCOPY_MULTIPAGE, 1)
+        val page2 = SampleDataGenerator.generate(SamplePreset.MICROSCOPY_MULTIPAGE, 2)
+        val page3 = SampleDataGenerator.generate(SamplePreset.MICROSCOPY_MULTIPAGE, 3)
+
+        assertEquals(4, page0.pageCount)
+        assertEquals("DAPI Nuclei", page0.pageLabel)
+        assertEquals(1, page0.channels)
+
+        assertEquals("GFP Filaments", page1.pageLabel)
+        assertEquals(1, page1.channels)
+
+        assertEquals("RFP Puncta", page2.pageLabel)
+        assertEquals(1, page2.channels)
+
+        assertEquals("Merged RGB", page3.pageLabel)
+        assertEquals(4, page3.channels)
+        assertEquals(512 * 384 * 4, page3.pixels.size)
+
+        val mesh3d = SurfaceMeshBuilder.build(page3, Surface3DState())
+        assertTrue(mesh3d.vertices.isNotEmpty())
+        assertTrue(mesh3d.indices.isNotEmpty())
+    }
+
+    @Test
     fun darkBandsOnWhiteBackground_autoFlipsPeaksUpward() {
         val w = 64
         val h = 64
         val pixels = FloatArray(w * h) { 0.92f }
-        // Paint a dark protein band in center
         for (y in 24..36) {
             for (x in 16..48) {
                 pixels[y * w + x] = 0.08f
@@ -88,7 +115,6 @@ class SurfaceMeshBuilderTest {
         val mesh = SurfaceMeshBuilder.build(img, Surface3DState(peakDirection = PeakDirection.AUTO))
         assertTrue("Expected dark bands on bright membrane to flip upward", mesh.detectedDarkBands)
 
-        // Center vertex height should be higher than corner background vertex height
         val centerRow = mesh.gridRows / 2
         val centerCol = mesh.gridCols / 2
         val centerY = mesh.vertices[(centerRow * mesh.gridCols + centerCol) * SurfaceMeshData.FLOATS_PER_VERTEX + 1]
@@ -98,7 +124,7 @@ class SurfaceMeshBuilderTest {
 
     @Test
     fun roiCrop_buildsMeshOnlyFromSubRegion() {
-        val sample = SampleBlotGenerator.generatePage(0)
+        val sample = SampleDataGenerator.generate(SamplePreset.WESTERN_BLOT_SINGLE)
         val roiState = Surface3DState(
             useRoi = true,
             roiRect = NormalizedRect(0.60f, 0.25f, 0.90f, 0.65f)

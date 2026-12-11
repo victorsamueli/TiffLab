@@ -480,11 +480,20 @@ private fun StackControlsPanel(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Page ${image.currentPage + 1} of ${image.pageCount}",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium
-            )
+            Column {
+                Text(
+                    text = "Page ${image.currentPage + 1} of ${image.pageCount}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium
+                )
+                if (!image.pageLabel.isNullOrBlank()) {
+                    Text(
+                        text = image.pageLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(
                     onClick = { onSelectPage((image.currentPage - 1).coerceAtLeast(0)) },

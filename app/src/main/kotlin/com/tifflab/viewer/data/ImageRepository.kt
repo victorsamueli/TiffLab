@@ -58,9 +58,10 @@ class ImageRepository(private val context: Context) {
         saveRecentFiles((listOf(newEntry) + existing).take(MAX_RECENT_FILES))
     }
 
-    suspend fun loadSampleImage(pageIndex: Int = 0): DecodedImage = withContext(Dispatchers.Default) {
-        SampleBlotGenerator.generatePage(pageIndex)
-    }
+    suspend fun loadSampleImage(preset: SamplePreset, pageIndex: Int = 0): DecodedImage =
+        withContext(Dispatchers.Default) {
+            SampleDataGenerator.generate(preset, pageIndex)
+        }
 
     suspend fun loadUri(uri: Uri, pageIndex: Int = 0): Result<DecodedImage> = withContext(Dispatchers.IO) {
         runCatching {

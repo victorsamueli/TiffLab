@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tifflab.viewer.data.SamplePreset
 import com.tifflab.viewer.ui.HomeScreen
 import com.tifflab.viewer.ui.ViewerScreen
 import com.tifflab.viewer.ui.ViewerViewModel
@@ -131,7 +132,8 @@ private fun TiffLabApp(
                             arrayOf("image/tiff", "image/x-tiff", "image/*")
                         )
                     },
-                    onOpenSampleClick = { viewModel.openSample() },
+                    onOpenBlotSampleClick = { viewModel.openSample(SamplePreset.WESTERN_BLOT_SINGLE) },
+                    onOpenMicroscopySampleClick = { viewModel.openSample(SamplePreset.MICROSCOPY_MULTIPAGE) },
                     onOpenRecentClick = { uri -> viewModel.openUri(uri) },
                     onRemoveRecentClick = { uriStr -> viewModel.removeRecent(uriStr) },
                     onClearRecentClick = { viewModel.clearRecent() }

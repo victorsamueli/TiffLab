@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Folded TIFF frame silhouette -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round"
+        android:pathData="M34,26 L63,26 L74,37 L74,78 C74,80.2 72.2,82 70,82 L34,82 C31.8,82 30,80.2 30,78 L30,30 C30,27.8 31.8,26 34,26 Z" />
+    <!-- Folded corner -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round"
+        android:pathData="M63,26 L63,37 L74,37" />
+    <!-- Gel bands at bottom -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,68 h10 a1.5,1.5 0 0 1 0,3 h-10 a1.5,1.5 0 0 1 0,-3 z
+                          M50,71 h8 a1.5,1.5 0 0 1 0,3 h-8 a1.5,1.5 0 0 1 0,-3 z
+                          M61,67 h7 a1.5,1.5 0 0 1 0,3 h-7 a1.5,1.5 0 0 1 0,-3 z" />
+    <!-- 3D Gaussian blot peak -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,62 C43,62 47,38 52,38 C57,38 61,62 68,62 L60,65 L52,61 L44,65 Z" />
+</vector>

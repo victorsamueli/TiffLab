@@ -28,6 +28,11 @@ enum class ControlTab(val label: String) {
     STACK("Stack")
 }
 
+enum class SamplePreset {
+    WESTERN_BLOT_SINGLE,
+    MICROSCOPY_MULTIPAGE
+}
+
 data class NormalizedRect(
     val left: Float = 0.15f,
     val top: Float = 0.20f,
@@ -87,7 +92,9 @@ class DecodedImage(
     val autoMax: Float,
     val isTiff: Boolean,
     val isSample: Boolean,
-    val pixels: FloatArray
+    val pixels: FloatArray,
+    val samplePreset: SamplePreset? = null,
+    val pageLabel: String? = null
 ) {
     val clippedFraction: Float by lazy {
         if (pixels.isEmpty()) return@lazy 0f

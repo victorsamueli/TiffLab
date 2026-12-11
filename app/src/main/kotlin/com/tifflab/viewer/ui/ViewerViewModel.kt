@@ -14,6 +14,7 @@ import com.tifflab.viewer.data.LutMode
 import com.tifflab.viewer.data.NormalizedRect
 import com.tifflab.viewer.data.PeakDirection
 import com.tifflab.viewer.data.RecentFileEntry
+import com.tifflab.viewer.data.SamplePreset
 import com.tifflab.viewer.data.Surface3DState
 import com.tifflab.viewer.data.ViewerMode
 import com.tifflab.viewer.gl.SurfaceMeshBuilder
@@ -56,11 +57,11 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
     private var meshJob: Job? = null
     private var stackPlayJob: Job? = null
 
-    fun openSample() {
+    fun openSample(preset: SamplePreset) {
         stopStackPlayback()
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val sample = repository.loadSampleImage(0)
+            val sample = repository.loadSampleImage(preset, 0)
             onImageLoaded(sample, resetControls = true)
         }
     }
@@ -91,8 +92,8 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
         if (clamped == current.currentPage) return
 
         viewModelScope.launch {
-            if (current.isSample) {
-                val img = repository.loadSampleImage(clamped)
+            if (current.isSample && current.samplePreset != null) {
+                val img = repository.loadSampleImage(current.samplePreset, clamped)
                 onImageLoaded(img, resetControls = false)
             } else if (current.uriString != null) {
                 val uri = Uri.parse(current.uriString)
@@ -119,8 +120,11 @@ class ViewerViewModel(application: Application) : AndroidViewModel(application) 
                     delay(450L)
                     val img = _uiState.value.currentImage ?: break
                     val nextPage = (img.currentPage + 1) % img.pageCount
-                    if (img.isSample) {
-                        onImageLoaded(repository.loadSampleImage(nextPage), resetControls = false)
+                    if (img.isSample && img.samplePreset != null) {
+                        onImageLoaded(
+                            repository.loadSampleImage(img.samplePreset, nextPage),
+                            resetControls = false
+                        )
                     } else if (img.uriString != null) {
                         val res = repository.loadUri(Uri.parse(img.uriString), nextPage)
                         res.getOrNull()?.let { onImageLoaded(it, resetControls = false) }

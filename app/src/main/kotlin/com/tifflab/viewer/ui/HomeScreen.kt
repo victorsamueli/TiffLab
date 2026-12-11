@@ -1,6 +1,8 @@
 package com.tifflab.viewer.ui
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,11 +25,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Biotech
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -36,16 +38,20 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tifflab.viewer.R
 import com.tifflab.viewer.data.RecentFileEntry
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -53,7 +59,8 @@ import com.tifflab.viewer.data.RecentFileEntry
 fun HomeScreen(
     recentFiles: List<RecentFileEntry>,
     onPickFileClick: () -> Unit,
-    onOpenSampleClick: () -> Unit,
+    onOpenBlotSampleClick: () -> Unit,
+    onOpenMicroscopySampleClick: () -> Unit,
     onOpenRecentClick: (Uri) -> Unit,
     onRemoveRecentClick: (String) -> Unit,
     onClearRecentClick: () -> Unit,
@@ -73,15 +80,14 @@ fun HomeScreen(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Color(0xFF0B1220))
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Biotech,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(26.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.ic_tifflab_mark),
+                    contentDescription = "TiffLab icon",
+                    modifier = Modifier.size(40.dp)
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -118,21 +124,37 @@ fun HomeScreen(
             )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(16.dp))
 
-        OutlinedButton(
-            onClick = onOpenSampleClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            shape = RoundedCornerShape(14.dp)
+        Text(
+            text = "Quick Samples",
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("Try Sample 16-bit Western Blot (2 pages)")
+            SamplePresetCard(
+                title = "Western Blot",
+                subtitle = "16-bit • 1 page",
+                icon = Icons.Outlined.AutoAwesome,
+                onClick = onOpenBlotSampleClick,
+                modifier = Modifier.weight(1f)
+            )
+            SamplePresetCard(
+                title = "Microscopy Stack",
+                subtitle = "16-bit • 4 pages",
+                icon = Icons.Outlined.Layers,
+                onClick = onOpenMicroscopySampleClick,
+                modifier = Modifier.weight(1f)
+            )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -152,7 +174,7 @@ fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -201,7 +223,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Open a .tif/.tiff file above, tap a file in Drive/Files, or explore the sample 16-bit blot.",
+                        text = "Open a .tif/.tiff file above, tap a file in Drive/Files, or try one of the quick samples.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -219,6 +241,64 @@ fun HomeScreen(
                         onRemove = { onRemoveRecentClick(entry.uriString) }
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SamplePresetCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedCard(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f))
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
             }
         }
     }
